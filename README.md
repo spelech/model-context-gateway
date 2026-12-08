@@ -1,6 +1,6 @@
 # Model Context Gateway (MCG)
 
-![Version](https://img.shields.io/badge/version-v5.25.2-orange?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-v5.26.0-orange?style=for-the-badge)
 [![Documentation](https://img.shields.io/badge/docs-GitHub%20Pages-blue?style=for-the-badge&logo=githubpages&logoColor=white)](https://spelech.github.io/model-context-gateway/)
 ![.NET 10.0](https://img.shields.io/badge/.NET-10.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
 ![MCP Spec](https://img.shields.io/badge/MCP%20Spec-2026--07--28-0052CC?style=for-the-badge)
@@ -76,6 +76,8 @@ docker run -d \
 * **Docker Discovery**: Automatically connects to any containers labeled `mcp.enabled=true`.
 
 For homelab instructions, see the [Single-User & Home-Lab Setup Guide](docs/deployment/homelab.md).
+
+**No Docker?** Download a self-contained portable zip (`mcg-win-x64-portable.zip`, `mcg-linux-x64-portable.zip`, or `mcg-osx-arm64-portable.zip`) when attached to a GitHub Release, extract it, and run `start-mcg.bat` (Windows) or `./start-mcg.sh` (Linux/macOS). See [Portable Self-Contained Zip](docs/deployment/index.md#portable-self-contained-zip-no-docker).
 
 ---
 
@@ -177,11 +179,11 @@ For complete release history and version logs, see [**CHANGELOG.md**](CHANGELOG.
 
 | Version | Release Date | Summary of Key Changes |
 | :--- | :--- | :--- |
+| **`v5.26.0`** | 2026-12-08 | feat(release,ci): Optional On-Demand Portable Self-Contained Zip Pipeline (`build-portable-release.yml`) for Windows (`win-x64`), Linux (`linux-x64`), and macOS (`osx-arm64`) with one-click launchers (`start-mcg.bat` / `start-mcg.sh`), isolated runtime smoke tests, and optional GitHub Release asset attachment. |
 | **`v5.25.2`** | 2026-12-08 | fix(seeder,persistence,git): Removed hardcoded homelab server seeding on fresh databases (#306), updated `custom_servers.json` loader to persist all `McpServer` fields via `IServerRepository.SaveServerAsync` with `MCG_CUSTOM_SERVERS_MODE` (`seed-only` vs `managed`) and `Enabled = true` default (#307), and added `data/*.pfx` to `.gitignore` (#305). |
 | **`v5.25.1`** | 2026-11-23 | fix(routing): Dynamic RBAC-filtered active server list in Meta-Mode `search_tools` description with `MCG_SEARCH_TOOLS_DESCRIPTION` override, plus reserved gateway meta-tool guard preventing downstream bare-name shadowing (e.g., `contextcortex/execute_script`). |
 | **`v5.25.0`** | 2026-11-16 | feat(routing,codemode,transports,ui): Configurable 120s Tool/Code Mode Timeouts, `read_output` Paging Buffer, Lean `search_tools` Formats, and FIFO Keyed Concurrency Slots. |
 | **`v5.24.3`** | 2026-11-14 | fix(oauth,ui): Persistent OpenIddict Certificates, Configurable Token Lifetimes, Guaranteed `offline_access` Refresh Token Issuance, and Consent Form Deduplication. |
-| **`v5.24.2`** | 2026-11-05 | fix(transports): Streamable HTTP Downstream Mcp-Session-Id Expiration Recovery and Session Latching Guard. |
 
 ---
 
