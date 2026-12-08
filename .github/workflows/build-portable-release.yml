@@ -1,0 +1,265 @@
+name: Build Portable Release Zip (Optional)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Release tag (e.g. v5.26.0) to check out and attach zip(s) to. Leave blank to build from current branch as workflow artifacts only.'
+        required: false
+        default: ''
+        type: string
+      platforms:
+        description: 'Target platform(s) to package'
+        required: false
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - win-x64
+          - linux-x64
+          - osx-arm64
+      create_release:
+        description: 'Create the GitHub Release for tag_name if it does not already exist'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: portable-release-${{ inputs.tag_name || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-frontend:
+    name: Build Frontend SPA (wwwroot)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag_name || github.ref }}
+
+      - name: Set up Node.js 22 LTS
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build Frontend Production Bundle
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Upload Built Frontend Assets
+        uses: actions/upload-artifact@v7
+        with:
+          name: portable-wwwroot
+          path: wwwroot
+          retention-days: 1
+
+  build-portable:
+    name: Build Portable ${{ matrix.rid }}
+    needs: build-frontend
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: win-x64
+            os: windows-latest
+            exe: mcg.exe
+            launcher: start-mcg.bat
+          - rid: linux-x64
+            os: ubuntu-latest
+            exe: mcg
+            launcher: start-mcg.sh
+          - rid: osx-arm64
+            os: macos-latest
+            exe: mcg
+            launcher: start-mcg.sh
+    if: ${{ inputs.platforms == 'all' || inputs.platforms == matrix.rid }}
+    env:
+      RELEASE_TAG: ${{ inputs.tag_name }}
+      RID: ${{ matrix.rid }}
+      EXE_NAME: ${{ matrix.exe }}
+      LAUNCHER_NAME: ${{ matrix.launcher }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag_name || github.ref }}
+
+      - name: Download Built Frontend Assets
+        uses: actions/download-artifact@v7
+        with:
+          name: portable-wwwroot
+          path: wwwroot
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish Self-Contained Portable Bundle (${{ matrix.rid }})
+        shell: pwsh
+        run: |
+          $bundleDir = "dist/mcg-$env:RID"
+          dotnet publish ModelContextGateway.csproj `
+            -c Release `
+            -r $env:RID `
+            --self-contained true `
+            -p:PublishReadyToRun=false `
+            -p:DebugSymbols=false `
+            -p:DebugType=None `
+            -o $bundleDir
+          if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed for $env:RID" }
+
+          # Ensure built frontend assets are present in the portable bundle
+          if (-not (Test-Path "$bundleDir/wwwroot/index.html")) {
+            New-Item -ItemType Directory -Force -Path "$bundleDir/wwwroot" | Out-Null
+            Copy-Item -Path "wwwroot/*" -Destination "$bundleDir/wwwroot" -Recurse -Force
+          }
+
+          # Copy launcher script, quickstart README, and .env.example
+          Copy-Item -Path "scripts/portable/$env:LAUNCHER_NAME" -Destination "$bundleDir/$env:LAUNCHER_NAME" -Force
+          Copy-Item -Path "scripts/portable/README-PORTABLE.txt" -Destination "$bundleDir/README.txt" -Force
+          Copy-Item -Path ".env.example" -Destination "$bundleDir/.env.example" -Force
+
+          if (-not $IsWindows) {
+            chmod +x "$bundleDir/$env:EXE_NAME" "$bundleDir/$env:LAUNCHER_NAME"
+          }
+
+      - name: Smoke Test Portable Bundle Structure
+        shell: pwsh
+        run: |
+          $bundleDir = "dist/mcg-$env:RID"
+          $required = @(
+            "$bundleDir/$env:EXE_NAME",
+            "$bundleDir/$env:LAUNCHER_NAME",
+            "$bundleDir/wwwroot/index.html",
+            "$bundleDir/appsettings.json",
+            "$bundleDir/README.txt",
+            "$bundleDir/.env.example"
+          )
+          foreach ($item in $required) {
+            if (-not (Test-Path $item)) { throw "Missing required portable bundle file: $item" }
+          }
+          Write-Host "Verified portable bundle structure for $env:RID." -ForegroundColor Green
+
+      - name: Runtime Smoke Test (start portable binary, check /health and dashboard)
+        shell: pwsh
+        run: |
+          $bundleDir = Resolve-Path "dist/mcg-$env:RID"
+          $smokeDataDir = Join-Path $env:RUNNER_TEMP "mcg-smoke-$env:RID"
+          New-Item -ItemType Directory -Force -Path $smokeDataDir | Out-Null
+
+          # Isolate runtime state outside the bundle so no data/ files pollute the zip
+          $env:ASPNETCORE_ENVIRONMENT = "Production"
+          $env:ASPNETCORE_URLS = "http://127.0.0.1:18080"
+          $env:MCG_AUTO_CERT = "true"
+          $env:MCG_DATA_DIR = $smokeDataDir
+          $env:MCG_DB_PATH = Join-Path $smokeDataDir "mcg.db"
+          $env:MCG_EMBEDDING_PROVIDER = "none"
+
+          $stdoutLog = Join-Path $env:RUNNER_TEMP "mcg-smoke-$env:RID.out.log"
+          $stderrLog = Join-Path $env:RUNNER_TEMP "mcg-smoke-$env:RID.err.log"
+          $exePath = Join-Path $bundleDir $env:EXE_NAME
+
+          $proc = Start-Process -FilePath $exePath -WorkingDirectory $bundleDir -PassThru -NoNewWindow -RedirectStandardOutput $stdoutLog -RedirectStandardError $stderrLog
+          $healthy = $false
+          $dashboardOk = $false
+          try {
+            for ($i = 0; $i -lt 45; $i++) {
+              Start-Sleep -Seconds 1
+              if ($proc.HasExited) { break }
+              try {
+                $health = Invoke-RestMethod -Uri "http://127.0.0.1:18080/health" -TimeoutSec 3
+                if ($health.status -eq "healthy") {
+                  $healthy = $true
+                  break
+                }
+              } catch { }
+            }
+
+            if ($healthy) {
+              $dash = Invoke-WebRequest -Uri "http://127.0.0.1:18080/" -TimeoutSec 5
+              $dashboardOk = ($dash.StatusCode -eq 200 -and $dash.Content -match "<html")
+            }
+          } finally {
+            if (-not $proc.HasExited) {
+              Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+            }
+          }
+
+          if (Test-Path "$bundleDir/data") {
+            Remove-Item -Path "$bundleDir/data" -Recurse -Force
+          }
+
+          if (-not $healthy -or -not $dashboardOk) {
+            Write-Host "--- STDOUT ---"
+            Get-Content $stdoutLog -ErrorAction SilentlyContinue | Select-Object -Last 60
+            Write-Host "--- STDERR ---"
+            Get-Content $stderrLog -ErrorAction SilentlyContinue | Select-Object -Last 60
+            throw "Runtime smoke test failed for $env:RID (healthy=$healthy, dashboardOk=$dashboardOk)"
+          }
+          Write-Host "Runtime smoke test passed for $env:RID (/health healthy, / dashboard 200 OK)." -ForegroundColor Green
+
+      - name: Create Portable Zip Archive
+        shell: pwsh
+        run: |
+          $zipPath = "dist/mcg-$env:RID-portable.zip"
+          if ($IsWindows) {
+            Compress-Archive -Path "dist/mcg-$env:RID/*" -DestinationPath $zipPath -Force
+          } else {
+            Push-Location "dist/mcg-$env:RID"
+            zip -r "../mcg-$env:RID-portable.zip" .
+            if ($LASTEXITCODE -ne 0) { throw "zip failed for $env:RID" }
+            Pop-Location
+          }
+          $sizeMb = [math]::Round((Get-Item $zipPath).Length / 1MB, 2)
+          Write-Host "Created $zipPath ($sizeMb MB)" -ForegroundColor Cyan
+
+      - name: Upload Portable Zip Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: mcg-${{ matrix.rid }}-portable
+          path: dist/mcg-${{ matrix.rid }}-portable.zip
+          retention-days: 30
+
+      - name: Attach Portable Zip to GitHub Release
+        if: env.RELEASE_TAG != ''
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $zipName = "mcg-$env:RID-portable.zip"
+          $zipPath = "dist/$zipName"
+
+          # Check if the GitHub Release exists; optionally create it if requested
+          gh release view "$env:RELEASE_TAG" --repo "${{ github.repository }}" *> $null
+          if ($LASTEXITCODE -ne 0) {
+            if ("${{ inputs.create_release }}" -eq "true") {
+              gh release create "$env:RELEASE_TAG" --repo "${{ github.repository }}" --title "$env:RELEASE_TAG" --generate-notes
+              if ($LASTEXITCODE -ne 0) {
+                # Another matrix job may have created the release concurrently; re-check
+                gh release view "$env:RELEASE_TAG" --repo "${{ github.repository }}" *> $null
+                if ($LASTEXITCODE -ne 0) { throw "Failed to create or locate release $env:RELEASE_TAG" }
+              }
+            } else {
+              throw "GitHub Release '$env:RELEASE_TAG' does not exist. Create it first or re-run with create_release=true."
+            }
+          }
+
+          gh release upload "$env:RELEASE_TAG" $zipPath --clobber --repo "${{ github.repository }}"
+          if ($LASTEXITCODE -ne 0) { throw "Upload of $zipName to release $env:RELEASE_TAG failed" }
+
+          $localSize = (Get-Item $zipPath).Length
+          $remoteSize = gh release view "$env:RELEASE_TAG" --repo "${{ github.repository }}" --json assets --jq ".assets[] | select(.name == `"$zipName`") | .size"
+          if (-not $remoteSize -or [int64]$remoteSize -ne $localSize) {
+            throw "Release asset size mismatch for $zipName (local=$localSize, remote=$remoteSize)"
+          }
+          Write-Host "Attached and verified $zipName ($remoteSize bytes) on release $env:RELEASE_TAG." -ForegroundColor Green
