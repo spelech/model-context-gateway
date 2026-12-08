@@ -1,7 +1,7 @@
 # Software Requirements Specification (SRS) & Test Verification Catalog
 
 > **Automated Verification Document:** Generated via `dotnet run --project scripts/CatalogGenerator`
-> **Catalog Statistics:** **512 Requirements Verified** across **1159 Test Proofs** (403 Functional Capabilities, 109 Safety Guardrails).
+> **Catalog Statistics:** **514 Requirements Verified** across **1163 Test Proofs** (405 Functional Capabilities, 109 Safety Guardrails).
 
 ---
 
@@ -12,7 +12,7 @@
 | **`API`** | API | **2** | 2 | 0 | 2 proofs |
 | **`AUTH`** | Authentication, RBAC & Identity | **100** | 96 | 4 | 233 proofs |
 | **`CORE`** | CORE | **8** | 7 | 1 | 14 proofs |
-| **`DB`** | Multi-Database Persistence & Migrations | **23** | 22 | 1 | 35 proofs |
+| **`DB`** | Multi-Database Persistence & Migrations | **25** | 24 | 1 | 39 proofs |
 | **`DOC`** | DOC | **4** | 4 | 0 | 4 proofs |
 | **`GUARD`** | Universal Safety & Fail-Closed Guardrails | **71** | 3 | 68 | 147 proofs |
 | **`MCP`** | Model Context Protocol Engine & Tool Routing | **153** | 143 | 10 | 319 proofs |
@@ -904,17 +904,31 @@
 * **Verification Proofs (1):**
   - [Backend xUnit] [`ModelContextGateway.Tests/UserQuotaAndAppKeyRepositoryTests.cs#L117`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/UserQuotaAndAppKeyRepositoryTests.cs#L117) (`UserQuotaRepository_Update_UpdatesExistingQuota`)
 
+### `[DB-SEEDER-CUSTOM-SERVERS-MODE]` CatalogDatabaseSeeder respects MCG_CUSTOM_SERVERS_MODE: seed-only preserves UI edits across restarts while managed overwrites existing servers without disabling omitted enabled flags.
+* **Category:** `DB` (Multi-Database Persistence & Migrations)
+* **Type:** Positive Feature Capability
+* **Verification Proofs (1):**
+  - [Backend xUnit] [`ModelContextGateway.Tests/SeederAndDiscoveryTests.cs#L196`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/SeederAndDiscoveryTests.cs#L196) (`CatalogDatabaseSeeder_SyncModes_SeedOnlyPreservesUiEditsAndManagedOverwrites`)
+
+### `[DB-SEEDER-CUSTOM-SERVERS-PERSIST]` CatalogDatabaseSeeder persists all McpServer fields from custom_servers.json via IServerRepository and preserves model defaults when omitted.
+* **Category:** `DB` (Multi-Database Persistence & Migrations)
+* **Type:** Positive Feature Capability
+* **Verification Proofs (3):**
+  - [Backend xUnit] [`ModelContextGateway.Tests/SeederAndDiscoveryTests.cs#L84`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/SeederAndDiscoveryTests.cs#L84) (`CatalogDatabaseSeeder_LoadsCustomServers_PersistsAllFieldsAndDefaults`)
+  - [Backend xUnit] [`ModelContextGateway.Tests/SeederAndDiscoveryTests.cs#L269`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/SeederAndDiscoveryTests.cs#L269) (`CatalogDatabaseSeeder_LegacyCategoryProperty_LogsWarning`)
+  - [Backend xUnit] [`ModelContextGateway.Tests/McpServerTests.cs#L15`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/McpServerTests.cs#L15) (`McpServer_Defaults_EnabledTrue_HiddenFalse`)
+
 ### `[DB-SEEDER-INIT-SETTINGS-PROVIDERS]` DatabaseSeederService initializes default router settings, provider configs, and schema.
 * **Category:** `DB` (Multi-Database Persistence & Migrations)
 * **Type:** Positive Feature Capability
 * **Verification Proofs (1):**
   - [Backend xUnit] [`ModelContextGateway.Tests/DatabaseSeederServiceTests.cs#L30`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/DatabaseSeederServiceTests.cs#L30) (`Seeder_Initializes_Default_Settings_And_Providers`)
 
-### `[DB-SEEDER-ROUTER-DEFAULT-DATA]` DatabaseSeeder initializes default router tables, settings, and seed servers.
+### `[DB-SEEDER-ROUTER-DEFAULT-DATA]` DatabaseSeeder initializes default router tables and settings without seeding hardcoded homelab servers.
 * **Category:** `DB` (Multi-Database Persistence & Migrations)
 * **Type:** Positive Feature Capability
 * **Verification Proofs (1):**
-  - [Backend xUnit] [`ModelContextGateway.Tests/SeederAndDiscoveryTests.cs#L53`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/SeederAndDiscoveryTests.cs#L53) (`DatabaseSeeder_SeedsDefaultData_Successfully`)
+  - [Backend xUnit] [`ModelContextGateway.Tests/SeederAndDiscoveryTests.cs#L54`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/SeederAndDiscoveryTests.cs#L54) (`DatabaseSeeder_SeedsDefaultData_Successfully`)
 
 ### `[DB-SQLITE-LEGACY-UPGRADE-MIGRATION]` SQLite auto-migration seamlessly upgrades legacy schema, encrypts plaintext secrets, and preserves data
 * **Category:** `DB` (Multi-Database Persistence & Migrations)
@@ -1160,7 +1174,7 @@
 * **Category:** `MCP` (Model Context Protocol Engine & Tool Routing)
 * **Type:** Positive Feature Capability
 * **Verification Proofs (5):**
-  - [Backend xUnit] [`ModelContextGateway.Tests/SeederAndDiscoveryTests.cs#L83`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/SeederAndDiscoveryTests.cs#L83) (`DockerAutoDiscovery_ScanContainers_HandlesMissingSocketGracefully`)
+  - [Backend xUnit] [`ModelContextGateway.Tests/SeederAndDiscoveryTests.cs#L318`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/SeederAndDiscoveryTests.cs#L318) (`DockerAutoDiscovery_ScanContainers_HandlesMissingSocketGracefully`)
   - [Backend xUnit] [`ModelContextGateway.Tests/DockerAutoDiscoveryServiceTests.cs#L47`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/DockerAutoDiscoveryServiceTests.cs#L47) (`Service_Initializes_With_Valid_Dependencies`)
   - [Backend xUnit] [`ModelContextGateway.Tests/DockerAutoDiscoveryServiceTests.cs#L81`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/DockerAutoDiscoveryServiceTests.cs#L81) (`ExecuteAsync_SkipsScan_WhenDockerSocketDoesNotExist`)
   - [Backend xUnit] [`ModelContextGateway.Tests/DockerAutoDiscoveryServiceTests.cs#L105`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/DockerAutoDiscoveryServiceTests.cs#L105) (`ParseDiscoveredServers_ParsesValidDockerContainerLabels`)
@@ -1224,8 +1238,8 @@
 * **Category:** `MCP` (Model Context Protocol Engine & Tool Routing)
 * **Type:** Positive Feature Capability
 * **Verification Proofs (4):**
-  - [Backend xUnit] [`ModelContextGateway.Tests/McpServerTests.cs#L15`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/McpServerTests.cs#L15) (`McpServer_Supports_Alias_Property`)
-  - [Backend xUnit] [`ModelContextGateway.Tests/McpServerTests.cs#L30`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/McpServerTests.cs#L30) (`DatabaseInitializer_EnsureAliasColumn_AddsColumnSuccessfully`)
+  - [Backend xUnit] [`ModelContextGateway.Tests/McpServerTests.cs#L24`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/McpServerTests.cs#L24) (`McpServer_Supports_Alias_Property`)
+  - [Backend xUnit] [`ModelContextGateway.Tests/McpServerTests.cs#L39`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/McpServerTests.cs#L39) (`DatabaseInitializer_EnsureAliasColumn_AddsColumnSuccessfully`)
   - [Backend xUnit] [`ModelContextGateway.Tests/ToolRoutingManagerTests.cs#L563`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/ToolRoutingManagerTests.cs#L563) (`CacheTools_Exposes_Slash_Formatted_Name_With_Server_Alias`)
   - [Backend xUnit] [`ModelContextGateway.Tests/ToolRoutingManagerTests.cs#L599`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/ToolRoutingManagerTests.cs#L599) (`CacheTools_Exposes_Slash_Formatted_Name_With_Server_Id_When_Alias_Empty`)
 
@@ -1300,15 +1314,15 @@
   - [Backend xUnit] [`ModelContextGateway.Tests/ToolRoutingManagerHybridSearchTests.cs#L293`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/ToolRoutingManagerHybridSearchTests.cs#L293) (`HybridSearch_ReturnsDecomposedScores`)
   - [Backend xUnit] [`ModelContextGateway.Tests/ToolRoutingManagerHybridSearchTests.cs#L427`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/ToolRoutingManagerHybridSearchTests.cs#L427) (`HybridSearch_WithEmptyQueryOrEmptyTools_ReturnsSafeGracefulList`)
   - [Backend xUnit] [`ModelContextGateway.Tests/ToolRoutingManagerHybridSearchTests.cs#L451`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/ToolRoutingManagerHybridSearchTests.cs#L451) (`HybridSearch_ResolveServerId_ResolvesVariousConventions`)
-  - [Backend xUnit] [`ModelContextGateway.Tests/SemanticSearchEndpointTests.cs#L58`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/SemanticSearchEndpointTests.cs#L58) (`SemanticSearchEndpoint_ReturnsCalibratedHybridResultsWithDiagnostics`)
-  - [Backend xUnit] [`ModelContextGateway.Tests/SemanticSearchEndpointTests.cs#L143`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/SemanticSearchEndpointTests.cs#L143) (`SemanticSearchEndpoint_RespectsSearchModeAndDenseWeightParameters`)
+  - [Backend xUnit] [`ModelContextGateway.Tests/SemanticSearchEndpointTests.cs#L75`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/SemanticSearchEndpointTests.cs#L75) (`SemanticSearchEndpoint_ReturnsCalibratedHybridResultsWithDiagnostics`)
+  - [Backend xUnit] [`ModelContextGateway.Tests/SemanticSearchEndpointTests.cs#L160`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/SemanticSearchEndpointTests.cs#L160) (`SemanticSearchEndpoint_RespectsSearchModeAndDenseWeightParameters`)
 
 ### `[MCP-42]` Meta-mode search_tools MCP tool accepts optional mode and dense_weight arguments and executes calibrated tool retrieval.
 * **Category:** `MCP` (Model Context Protocol Engine & Tool Routing)
 * **Type:** Positive Feature Capability
 * **Verification Proofs (2):**
-  - [Backend xUnit] [`ModelContextGateway.Tests/SemanticSearchEndpointTests.cs#L204`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/SemanticSearchEndpointTests.cs#L204) (`MetaModeTools_SearchToolsSchema_ExposesModeAndDenseWeight`)
-  - [Backend xUnit] [`ModelContextGateway.Tests/SemanticSearchEndpointTests.cs#L248`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/SemanticSearchEndpointTests.cs#L248) (`SearchTools_CustomToolCall_ExecutesWithModeAndDenseWeight`)
+  - [Backend xUnit] [`ModelContextGateway.Tests/SemanticSearchEndpointTests.cs#L221`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/SemanticSearchEndpointTests.cs#L221) (`MetaModeTools_SearchToolsSchema_ExposesModeAndDenseWeight`)
+  - [Backend xUnit] [`ModelContextGateway.Tests/SemanticSearchEndpointTests.cs#L265`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/SemanticSearchEndpointTests.cs#L265) (`SearchTools_CustomToolCall_ExecutesWithModeAndDenseWeight`)
 
 ### `[MCP-43]` SearchToolsDetailedAsync applies configurable result limit.
 * **Category:** `MCP` (Model Context Protocol Engine & Tool Routing)
@@ -1322,7 +1336,7 @@
 * **Category:** `MCP` (Model Context Protocol Engine & Tool Routing)
 * **Type:** Positive Feature Capability
 * **Verification Proofs (1):**
-  - [Backend xUnit] [`ModelContextGateway.Tests/SemanticSearchEndpointTests.cs#L317`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/SemanticSearchEndpointTests.cs#L317) (`SearchTools_CustomToolCall_ExecutesWithCallerLimitAndThresholds`)
+  - [Backend xUnit] [`ModelContextGateway.Tests/SemanticSearchEndpointTests.cs#L334`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/SemanticSearchEndpointTests.cs#L334) (`SearchTools_CustomToolCall_ExecutesWithCallerLimitAndThresholds`)
 
 ### `[MCP-52]` CodeModeTypeGenerator synthesizes full SDK TypeScript declarations with sandbox globals and JSDoc comments.
 * **Category:** `MCP` (Model Context Protocol Engine & Tool Routing)
@@ -2122,7 +2136,7 @@
 * **Category:** `SEC` (Secrets Providers & Encryption)
 * **Type:** Positive Feature Capability
 * **Verification Proofs (1):**
-  - [Backend xUnit] [`ModelContextGateway.Tests/AdminAutomationSkillTests.cs#L352`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/AdminAutomationSkillTests.cs#L352) (`Gateway_BlankSlate_WithoutMasterKeyEnv_AutoGeneratesKeyFileAndBootsSuccessfully`)
+  - [Backend xUnit] [`ModelContextGateway.Tests/AdminAutomationSkillTests.cs#L357`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/AdminAutomationSkillTests.cs#L357) (`Gateway_BlankSlate_WithoutMasterKeyEnv_AutoGeneratesKeyFileAndBootsSuccessfully`)
 
 ### `[SEC-HTTP-SECRET-URL-FALLBACK]` HttpTransport falls back to URL and SecretItemKey when specific secret paths are unconfigured.
 * **Category:** `SEC` (Secrets Providers & Encryption)
@@ -3433,7 +3447,7 @@
   - [Backend xUnit] [`ModelContextGateway.Tests/SemanticSearchServiceTests.cs#L42`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/SemanticSearchServiceTests.cs#L42) (`SearchToolsSemanticAsync_ScoresAndRanksTools`)
   - [Backend xUnit] [`ModelContextGateway.Tests/SemanticSearchServiceTests.cs#L61`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/SemanticSearchServiceTests.cs#L61) (`SearchTools_KeywordMatching_WorksCorrectly`)
   - [Backend xUnit] [`ModelContextGateway.Tests/SemanticSearchServiceTests.cs#L78`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/SemanticSearchServiceTests.cs#L78) (`SearchToolsSemanticAsync_FallsBackToKeyword_WhenEmbeddingServiceThrows`)
-  - [Backend xUnit] [`ModelContextGateway.Tests/SeederAndDiscoveryTests.cs#L106`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/SeederAndDiscoveryTests.cs#L106) (`SemanticSearchService_Fallback_With_DummyEmbeddings`)
+  - [Backend xUnit] [`ModelContextGateway.Tests/SeederAndDiscoveryTests.cs#L341`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/SeederAndDiscoveryTests.cs#L341) (`SemanticSearchService_Fallback_With_DummyEmbeddings`)
   - [Backend xUnit] [`ModelContextGateway.Tests/EmbeddingServiceAdapterTests.cs#L9`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/EmbeddingServiceAdapterTests.cs#L9) (`Constructor_NullEmbeddingService_ThrowsArgumentNullException`)
   - [Backend xUnit] [`ModelContextGateway.Tests/EmbeddingServiceAdapterTests.cs#L19`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/EmbeddingServiceAdapterTests.cs#L19) (`InnerService_ReturnsInjectedEmbeddingService`)
   - [Backend xUnit] [`ModelContextGateway.Tests/EmbeddingServiceAdapterTests.cs#L29`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/EmbeddingServiceAdapterTests.cs#L29) (`GenerateEmbeddingAsync_DelegatesToGetEmbeddingAsync`)
@@ -3884,8 +3898,10 @@
 | `DB-QUOTA-REPO-GET-ALL` | Positive | `DB` | IUserQuotaRepository GetAllUserQuotasAsync retrieves all quotas ordered by username | [`UserQuotaAndAppKeyRepositoryTests.cs:L98`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/UserQuotaAndAppKeyRepositoryTests.cs#L98) | Backend xUnit |
 | `DB-QUOTA-REPO-SET-GET` | Positive | `DB` | IUserQuotaRepository persists user quota overrides and retrieves them correctly | [`UserQuotaAndAppKeyRepositoryTests.cs:L85`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/UserQuotaAndAppKeyRepositoryTests.cs#L85) | Backend xUnit |
 | `DB-QUOTA-REPO-UPDATE-CONFLICT` | Positive | `DB` | IUserQuotaRepository SetUserQuotaAsync updates existing quota on conflict | [`UserQuotaAndAppKeyRepositoryTests.cs:L117`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/UserQuotaAndAppKeyRepositoryTests.cs#L117) | Backend xUnit |
+| `DB-SEEDER-CUSTOM-SERVERS-MODE` | Positive | `DB` | CatalogDatabaseSeeder respects MCG_CUSTOM_SERVERS_MODE: seed-only preserves UI edits across restarts while managed overwrites existing servers without disabling omitted enabled flags. | [`SeederAndDiscoveryTests.cs:L196`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/SeederAndDiscoveryTests.cs#L196) | Backend xUnit |
+| `DB-SEEDER-CUSTOM-SERVERS-PERSIST` | Positive | `DB` | CatalogDatabaseSeeder persists all McpServer fields from custom_servers.json via IServerRepository and preserves model defaults when omitted. | [`SeederAndDiscoveryTests.cs:L84`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/SeederAndDiscoveryTests.cs#L84) | Backend xUnit |
 | `DB-SEEDER-INIT-SETTINGS-PROVIDERS` | Positive | `DB` | DatabaseSeederService initializes default router settings, provider configs, and schema. | [`DatabaseSeederServiceTests.cs:L30`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/DatabaseSeederServiceTests.cs#L30) | Backend xUnit |
-| `DB-SEEDER-ROUTER-DEFAULT-DATA` | Positive | `DB` | DatabaseSeeder initializes default router tables, settings, and seed servers. | [`SeederAndDiscoveryTests.cs:L53`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/SeederAndDiscoveryTests.cs#L53) | Backend xUnit |
+| `DB-SEEDER-ROUTER-DEFAULT-DATA` | Positive | `DB` | DatabaseSeeder initializes default router tables and settings without seeding hardcoded homelab servers. | [`SeederAndDiscoveryTests.cs:L54`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/SeederAndDiscoveryTests.cs#L54) | Backend xUnit |
 | `DB-SQLITE-LEGACY-UPGRADE-MIGRATION` | Positive | `DB` | SQLite auto-migration seamlessly upgrades legacy schema, encrypts plaintext secrets, and preserves data | [`DatabaseSchemaUpgradeAndContractTests.cs:L29`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/DatabaseSchemaUpgradeAndContractTests.cs#L29) | Backend xUnit |
 | `DB-TYPEHANDLER-JSON-LIST-SERIALIZATION` | Positive | `DB` | JsonListTypeHandler serializes and deserializes string collections to JSON text across database providers. | [`MultiDatabaseProviderIntegrationTests.cs:L42`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/MultiDatabaseProviderIntegrationTests.cs#L42) | Backend xUnit |
 | `SEC-DB-ENCRYPTION-KEY-AUTOGEN-FAIL` | **Guardrail** | `DB` | ResolveDbEncryptionKey wraps file persistence errors in InvalidOperationException | [`DbKeyHelperTests.cs:L334`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/DbKeyHelperTests.cs#L334) | Backend xUnit |
@@ -3986,7 +4002,7 @@
 | `MCP-05` | Positive | `MCP` | ResourceRoutingManager returns all registered resources when search query is empty. | [`ResourceRoutingManagerTests.cs:L8`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/ResourceRoutingManagerTests.cs#L8) | Backend xUnit |
 | `MCP-06` | Positive | `MCP` | prompts/list aggregates, namespaces, and routes prompts to target backends. | [`McpIntegrationTests.cs:L499`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/McpIntegrationTests.cs#L499) | Backend xUnit |
 | `MCP-08` | Positive | `MCP` | completion/complete forwards prompt completions to backend when caller is authorized. | [`UnifiedMcpAuthorizationTests.cs:L473`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/UnifiedMcpAuthorizationTests.cs#L473) | Backend xUnit |
-| `MCP-10` | Positive | `MCP` | DockerAutoDiscoveryService handles missing Docker socket gracefully without throwing unhandled exceptions. | [`SeederAndDiscoveryTests.cs:L83`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/SeederAndDiscoveryTests.cs#L83) | Backend xUnit |
+| `MCP-10` | Positive | `MCP` | DockerAutoDiscoveryService handles missing Docker socket gracefully without throwing unhandled exceptions. | [`SeederAndDiscoveryTests.cs:L318`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/SeederAndDiscoveryTests.cs#L318) | Backend xUnit |
 | `MCP-12` | **Guardrail** | `MCP` | DynamicEmbeddingService retrieves and persists embedding provider configurations in Settings table. | [`DynamicEmbeddingServiceTests.cs:L63`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/DynamicEmbeddingServiceTests.cs#L63) | Backend xUnit |
 | `MCP-15` | Positive | `MCP` | All JSON-RPC results return a resultType discriminator (complete or input_required) per MCP 2026-07-28 spec. | [`ProtocolResultTypeTests.cs:L7`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/ProtocolResultTypeTests.cs#L7) | Backend xUnit |
 | `MCP-21` | Positive | `MCP` | Admin endpoint handles direct Streamable HTTP POST tools/list request returning JSON even with Accept text/event-stream header. | [`AdminEndpointsTests.cs:L370`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/AdminEndpointsTests.cs#L370) | Backend xUnit |
@@ -3995,7 +4011,7 @@
 | `MCP-24` | Positive | `MCP` | McpSpecMiddleware extracts OpenTelemetry W3C traceparent, tracestate, and baggage from headers and _meta. | [`McpSpecMiddlewareTests.cs:L219`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/McpSpecMiddlewareTests.cs#L219) | Backend xUnit |
 | `MCP-25` | Positive | `MCP` | ToolRoutingManager falls back to SessionManager global server tools cache during cold-start search_tools execution | [`ToolRoutingManagerTests.cs:L264`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/ToolRoutingManagerTests.cs#L264) | Backend xUnit |
 | `MCP-26` | Positive | `MCP` | ToolRoutingManager dynamically registers prefix routes for tools with slash, colon, and double underscore delimiters | [`ToolRoutingManagerTests.cs:L434`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/ToolRoutingManagerTests.cs#L434) | Backend xUnit |
-| `MCP-27` | Positive | `MCP` | McpServer supports Alias property | [`McpServerTests.cs:L15`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/McpServerTests.cs#L15) | Backend xUnit |
+| `MCP-27` | Positive | `MCP` | McpServer supports Alias property | [`McpServerTests.cs:L24`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/McpServerTests.cs#L24) | Backend xUnit |
 | `MCP-28` | **Guardrail** | `MCP` | ToolRoutingManager rejects ambiguous bare tool calls when duplicate tool names exist across distinct servers, listing candidates with namespaces. | [`ToolRoutingManagerTests.cs:L647`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/ToolRoutingManagerTests.cs#L647) | Backend xUnit |
 | `MCP-29` | **Guardrail** | `MCP` | ServerValidationHelper rejects invalid characters in Alias. | [`ServerEndpointsValidationTests.cs:L72`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/ServerEndpointsValidationTests.cs#L72) | Backend xUnit |
 | `MCP-30` | Positive | `MCP` | IsUserAuthorizedAsync matches granular tool policies across /, :, and __ delimiters. | [`UnifiedMcpAuthorizationTests.cs:L284`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/UnifiedMcpAuthorizationTests.cs#L284) | Backend xUnit |
@@ -4010,9 +4026,9 @@
 | `MCP-39` | Positive | `MCP` | CapabilityEndpoints test bench APIs return 404 Not Found gracefully when target server is missing. | [`PromptAndResourceResilienceTests.cs:L165`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/PromptAndResourceResilienceTests.cs#L165) | Backend xUnit |
 | `MCP-40` | Positive | `MCP` | Calibrated hybrid semantic search scoring with configurable dense weight and normalized linear combination. | [`ToolRoutingManagerHybridSearchTests.cs:L39`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/ToolRoutingManagerHybridSearchTests.cs#L39) | Backend xUnit |
 | `MCP-41` | Positive | `MCP` | Explicit search modes (hybrid, semantic, lexical) and decomposed score diagnostics in ToolRoutingManager. | [`ToolRoutingManagerHybridSearchTests.cs:L203`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/ToolRoutingManagerHybridSearchTests.cs#L203) | Backend xUnit |
-| `MCP-42` | Positive | `MCP` | Meta-mode search_tools MCP tool accepts optional mode and dense_weight arguments and executes calibrated tool retrieval. | [`SemanticSearchEndpointTests.cs:L204`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/SemanticSearchEndpointTests.cs#L204) | Backend xUnit |
+| `MCP-42` | Positive | `MCP` | Meta-mode search_tools MCP tool accepts optional mode and dense_weight arguments and executes calibrated tool retrieval. | [`SemanticSearchEndpointTests.cs:L221`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/SemanticSearchEndpointTests.cs#L221) | Backend xUnit |
 | `MCP-43` | Positive | `MCP` | SearchToolsDetailedAsync applies configurable result limit. | [`ToolRoutingManagerHybridSearchTests.cs:L473`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/ToolRoutingManagerHybridSearchTests.cs#L473) | Backend xUnit |
-| `MCP-44` | Positive | `MCP` | search_tools MCP tool call respects caller-supplied limit, min_score, and score_dropoff_ratio arguments. | [`SemanticSearchEndpointTests.cs:L317`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/SemanticSearchEndpointTests.cs#L317) | Backend xUnit |
+| `MCP-44` | Positive | `MCP` | search_tools MCP tool call respects caller-supplied limit, min_score, and score_dropoff_ratio arguments. | [`SemanticSearchEndpointTests.cs:L334`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/SemanticSearchEndpointTests.cs#L334) | Backend xUnit |
 | `MCP-52` | Positive | `MCP` | CodeModeTypeGenerator synthesizes full SDK TypeScript declarations with sandbox globals and JSDoc comments. | [`CodeModeTypeGeneratorTests.cs:L52`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/CodeModeTypeGeneratorTests.cs#L52) | Backend xUnit |
 | `MCP-53` | **Guardrail** | `MCP` | Sandbox mcg.* APIs allow scripts to list servers, search/read resources with auto-unboxing, and list/get prompts under session RBAC. | [`CodeModeResourcesAndPromptsTests.cs:L270`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/CodeModeResourcesAndPromptsTests.cs#L270) | Backend xUnit |
 | `MCP-54` | **Guardrail** | `MCP` | Meta-Mode compacts downstream mcp:// resources into router:// catalog and per-server resources while non-Meta-Mode preserves flat mcp:// listings. | [`CodeModeResourcesAndPromptsTests.cs:L208`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/CodeModeResourcesAndPromptsTests.cs#L208) | Backend xUnit |
@@ -4149,7 +4165,7 @@
 | `SEC-AUDIT-QUERY-FILTERED-ROWS` | Positive | `SEC` | Audit queries support filtering by user, server, and pagination while recording query access in audit log. | [`AuditQueryApiTests.cs:L60`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/AuditQueryApiTests.cs#L60) | Backend xUnit |
 | `SEC-CODE-01` | **Guardrail** | `SEC` | ExecuteScript rejects unauthorized SSO groups. | [`CodeModeRoutingIntegrationTests.cs:L39`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/CodeModeRoutingIntegrationTests.cs#L39) | Backend xUnit |
 | `SEC-CODE-02` | **Guardrail** | `SEC` | Sandbox prevents CLR reflection and process spawning. | [`CodeModeEngineSandboxTests.cs:L36`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/CodeModeEngineSandboxTests.cs#L36) | Backend xUnit |
-| `SEC-GATEWAY-ZERO-CONFIG-BOOT` | Positive | `SEC` | Gateway boots from a blank slate with zero master key environment variables, auto-generates .master.key, and serves health and admin endpoints. | [`AdminAutomationSkillTests.cs:L352`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/AdminAutomationSkillTests.cs#L352) | Backend xUnit |
+| `SEC-GATEWAY-ZERO-CONFIG-BOOT` | Positive | `SEC` | Gateway boots from a blank slate with zero master key environment variables, auto-generates .master.key, and serves health and admin endpoints. | [`AdminAutomationSkillTests.cs:L357`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/AdminAutomationSkillTests.cs#L357) | Backend xUnit |
 | `SEC-HTTP-SECRET-URL-FALLBACK` | Positive | `SEC` | HttpTransport falls back to URL and SecretItemKey when specific secret paths are unconfigured. | [`TransportsAuthShapeTests.cs:L160`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/TransportsAuthShapeTests.cs#L160) | Backend xUnit |
 | `SEC-KEY-PROVIDER-AUTOGEN` | Positive | `SEC` | EncryptionKeyProvider delegates to DbKeyHelper to auto-generate master key when unconfigured. | [`EncryptionKeyProviderTests.cs:L42`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/EncryptionKeyProviderTests.cs#L42) | Backend xUnit |
 | `SEC-KEY-PROVIDER-CONFIG` | Positive | `SEC` | EncryptionKeyProvider returns configured DB_ENCRYPTION_KEY or MCG_SECRET. | [`EncryptionKeyProviderTests.cs:L28`](https://github.com/spelech/model-context-gateway/blob/main/ModelContextGateway.Tests/EncryptionKeyProviderTests.cs#L28) | Backend xUnit |

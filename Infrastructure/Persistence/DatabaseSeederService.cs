@@ -57,7 +57,8 @@ namespace ModelContextGateway.Infrastructure.Persistence
 
             // 5. Seed default client keys and catalog
             ClientAppKeySeeder.SeedDefaultClientsAndKeys(dbFactory, logger, configuration);
-            CatalogDatabaseSeeder.SeedCatalogServers(dbFactory, logger);
+            var serverRepo = scope.ServiceProvider.GetService<IServerRepository>() ?? new DatabaseRepository(dbFactory, configuration);
+            CatalogDatabaseSeeder.SeedCatalogServers(serverRepo, logger, configuration);
 
             // 6. Automatically prune duplicate/stale DCR client registrations
             try

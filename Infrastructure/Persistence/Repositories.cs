@@ -177,7 +177,7 @@ namespace ModelContextGateway.Infrastructure.Persistence
             return await conn.QueryAsync<McpServer>(@"
                 SELECT Id, Alias, DisplayName, Url, Enabled, Hidden, Type, Categories, SecretProvider,
                        SecretItemKey, SecretMount, SecretPath, SecretField, AuthShape,
-                       CustomHeaderName, ApiKey, HeadersJson, AutoDiscovered,
+                       CustomHeaderName, ApiKey, HeadersJson, AutoDiscovered, AllowPassThroughAuth, DynamicAuthPrompt,
                        EnableOAuth3Lo, OAuthClientId, OAuthClientSecret, OAuthAuthorizationUrl, OAuthTokenUrl, OAuthScopes, OAuthRedirectUri,
                        HealthCheckMode, RequestTimeoutSeconds, MaxConcurrentRequests, ConcurrencyKeyField
                 FROM Servers;");
@@ -215,14 +215,15 @@ namespace ModelContextGateway.Infrastructure.Persistence
             if (provider == "sqlite")
             {
                 const string sql = @"
-                    INSERT INTO Servers (Id, Alias, DisplayName, Url, Enabled, Hidden, Type, SecretProvider, SecretItemKey, SecretMount, SecretPath, SecretField, AuthShape, CustomHeaderName, Categories, ApiKey, HeadersJson, AutoDiscovered, EnableOAuth3Lo, OAuthClientId, OAuthClientSecret, OAuthAuthorizationUrl, OAuthTokenUrl, OAuthScopes, OAuthRedirectUri, HealthCheckMode, RequestTimeoutSeconds, MaxConcurrentRequests, ConcurrencyKeyField)
-                    VALUES (@Id, @Alias, @DisplayName, @Url, @Enabled, @Hidden, @Type, @SecretProvider, @SecretItemKey, @SecretMount, @SecretPath, @SecretField, @AuthShape, @CustomHeaderName, @Categories, @ApiKey, @HeadersJson, @AutoDiscovered, @EnableOAuth3Lo, @OAuthClientId, @OAuthClientSecret, @OAuthAuthorizationUrl, @OAuthTokenUrl, @OAuthScopes, @OAuthRedirectUri, @HealthCheckMode, @RequestTimeoutSeconds, @MaxConcurrentRequests, @ConcurrencyKeyField)
+                    INSERT INTO Servers (Id, Alias, DisplayName, Url, Enabled, Hidden, Type, SecretProvider, SecretItemKey, SecretMount, SecretPath, SecretField, AuthShape, CustomHeaderName, Categories, ApiKey, HeadersJson, AutoDiscovered, AllowPassThroughAuth, DynamicAuthPrompt, EnableOAuth3Lo, OAuthClientId, OAuthClientSecret, OAuthAuthorizationUrl, OAuthTokenUrl, OAuthScopes, OAuthRedirectUri, HealthCheckMode, RequestTimeoutSeconds, MaxConcurrentRequests, ConcurrencyKeyField)
+                    VALUES (@Id, @Alias, @DisplayName, @Url, @Enabled, @Hidden, @Type, @SecretProvider, @SecretItemKey, @SecretMount, @SecretPath, @SecretField, @AuthShape, @CustomHeaderName, @Categories, @ApiKey, @HeadersJson, @AutoDiscovered, @AllowPassThroughAuth, @DynamicAuthPrompt, @EnableOAuth3Lo, @OAuthClientId, @OAuthClientSecret, @OAuthAuthorizationUrl, @OAuthTokenUrl, @OAuthScopes, @OAuthRedirectUri, @HealthCheckMode, @RequestTimeoutSeconds, @MaxConcurrentRequests, @ConcurrencyKeyField)
                     ON CONFLICT(Id) DO UPDATE SET
                         Alias = @Alias, DisplayName = @DisplayName, Url = @Url, Enabled = @Enabled, Hidden = @Hidden, Type = @Type,
                         SecretProvider = @SecretProvider, SecretItemKey = @SecretItemKey, SecretMount = @SecretMount,
                         SecretPath = @SecretPath, SecretField = @SecretField, AuthShape = @AuthShape,
                         CustomHeaderName = @CustomHeaderName, Categories = @Categories, ApiKey = @ApiKey,
                         HeadersJson = @HeadersJson, AutoDiscovered = @AutoDiscovered,
+                        AllowPassThroughAuth = @AllowPassThroughAuth, DynamicAuthPrompt = @DynamicAuthPrompt,
                         EnableOAuth3Lo = @EnableOAuth3Lo, OAuthClientId = @OAuthClientId, OAuthClientSecret = @OAuthClientSecret,
                         OAuthAuthorizationUrl = @OAuthAuthorizationUrl, OAuthTokenUrl = @OAuthTokenUrl, OAuthScopes = @OAuthScopes, OAuthRedirectUri = @OAuthRedirectUri,
                         HealthCheckMode = @HealthCheckMode, RequestTimeoutSeconds = @RequestTimeoutSeconds, MaxConcurrentRequests = @MaxConcurrentRequests, ConcurrencyKeyField = @ConcurrencyKeyField;";
@@ -238,28 +239,30 @@ namespace ModelContextGateway.Infrastructure.Persistence
                             SecretPath = @SecretPath, SecretField = @SecretField, AuthShape = @AuthShape,
                             CustomHeaderName = @CustomHeaderName, Categories = @Categories, ApiKey = @ApiKey,
                             HeadersJson = @HeadersJson, AutoDiscovered = @AutoDiscovered,
+                            AllowPassThroughAuth = @AllowPassThroughAuth, DynamicAuthPrompt = @DynamicAuthPrompt,
                             EnableOAuth3Lo = @EnableOAuth3Lo, OAuthClientId = @OAuthClientId, OAuthClientSecret = @OAuthClientSecret,
                             OAuthAuthorizationUrl = @OAuthAuthorizationUrl, OAuthTokenUrl = @OAuthTokenUrl, OAuthScopes = @OAuthScopes, OAuthRedirectUri = @OAuthRedirectUri,
                             HealthCheckMode = @HealthCheckMode, RequestTimeoutSeconds = @RequestTimeoutSeconds, MaxConcurrentRequests = @MaxConcurrentRequests, ConcurrencyKeyField = @ConcurrencyKeyField WHERE Id = @Id;
                     END
                     ELSE
                     BEGIN
-                        INSERT INTO Servers (Id, Alias, DisplayName, Url, Enabled, Hidden, Type, SecretProvider, SecretItemKey, SecretMount, SecretPath, SecretField, AuthShape, CustomHeaderName, Categories, ApiKey, HeadersJson, AutoDiscovered, EnableOAuth3Lo, OAuthClientId, OAuthClientSecret, OAuthAuthorizationUrl, OAuthTokenUrl, OAuthScopes, OAuthRedirectUri, HealthCheckMode, RequestTimeoutSeconds, MaxConcurrentRequests, ConcurrencyKeyField)
-                        VALUES (@Id, @Alias, @DisplayName, @Url, @Enabled, @Hidden, @Type, @SecretProvider, @SecretItemKey, @SecretMount, @SecretPath, @SecretField, @AuthShape, @CustomHeaderName, @Categories, @ApiKey, @HeadersJson, @AutoDiscovered, @EnableOAuth3Lo, @OAuthClientId, @OAuthClientSecret, @OAuthAuthorizationUrl, @OAuthTokenUrl, @OAuthScopes, @OAuthRedirectUri, @HealthCheckMode, @RequestTimeoutSeconds, @MaxConcurrentRequests, @ConcurrencyKeyField);
+                        INSERT INTO Servers (Id, Alias, DisplayName, Url, Enabled, Hidden, Type, SecretProvider, SecretItemKey, SecretMount, SecretPath, SecretField, AuthShape, CustomHeaderName, Categories, ApiKey, HeadersJson, AutoDiscovered, AllowPassThroughAuth, DynamicAuthPrompt, EnableOAuth3Lo, OAuthClientId, OAuthClientSecret, OAuthAuthorizationUrl, OAuthTokenUrl, OAuthScopes, OAuthRedirectUri, HealthCheckMode, RequestTimeoutSeconds, MaxConcurrentRequests, ConcurrencyKeyField)
+                        VALUES (@Id, @Alias, @DisplayName, @Url, @Enabled, @Hidden, @Type, @SecretProvider, @SecretItemKey, @SecretMount, @SecretPath, @SecretField, @AuthShape, @CustomHeaderName, @Categories, @ApiKey, @HeadersJson, @AutoDiscovered, @AllowPassThroughAuth, @DynamicAuthPrompt, @EnableOAuth3Lo, @OAuthClientId, @OAuthClientSecret, @OAuthAuthorizationUrl, @OAuthTokenUrl, @OAuthScopes, @OAuthRedirectUri, @HealthCheckMode, @RequestTimeoutSeconds, @MaxConcurrentRequests, @ConcurrencyKeyField);
                     END;";
                 await conn.ExecuteAsync(sql, server);
             }
             else if (provider == "mysql")
             {
                 const string sql = @"
-                    INSERT INTO Servers (Id, Alias, DisplayName, Url, Enabled, Hidden, Type, SecretProvider, SecretItemKey, SecretMount, SecretPath, SecretField, AuthShape, CustomHeaderName, Categories, ApiKey, HeadersJson, AutoDiscovered, EnableOAuth3Lo, OAuthClientId, OAuthClientSecret, OAuthAuthorizationUrl, OAuthTokenUrl, OAuthScopes, OAuthRedirectUri, HealthCheckMode, RequestTimeoutSeconds, MaxConcurrentRequests, ConcurrencyKeyField)
-                    VALUES (@Id, @Alias, @DisplayName, @Url, @Enabled, @Hidden, @Type, @SecretProvider, @SecretItemKey, @SecretMount, @SecretPath, @SecretField, @AuthShape, @CustomHeaderName, @Categories, @ApiKey, @HeadersJson, @AutoDiscovered, @EnableOAuth3Lo, @OAuthClientId, @OAuthClientSecret, @OAuthAuthorizationUrl, @OAuthTokenUrl, @OAuthScopes, @OAuthRedirectUri, @HealthCheckMode, @RequestTimeoutSeconds, @MaxConcurrentRequests, @ConcurrencyKeyField)
+                    INSERT INTO Servers (Id, Alias, DisplayName, Url, Enabled, Hidden, Type, SecretProvider, SecretItemKey, SecretMount, SecretPath, SecretField, AuthShape, CustomHeaderName, Categories, ApiKey, HeadersJson, AutoDiscovered, AllowPassThroughAuth, DynamicAuthPrompt, EnableOAuth3Lo, OAuthClientId, OAuthClientSecret, OAuthAuthorizationUrl, OAuthTokenUrl, OAuthScopes, OAuthRedirectUri, HealthCheckMode, RequestTimeoutSeconds, MaxConcurrentRequests, ConcurrencyKeyField)
+                    VALUES (@Id, @Alias, @DisplayName, @Url, @Enabled, @Hidden, @Type, @SecretProvider, @SecretItemKey, @SecretMount, @SecretPath, @SecretField, @AuthShape, @CustomHeaderName, @Categories, @ApiKey, @HeadersJson, @AutoDiscovered, @AllowPassThroughAuth, @DynamicAuthPrompt, @EnableOAuth3Lo, @OAuthClientId, @OAuthClientSecret, @OAuthAuthorizationUrl, @OAuthTokenUrl, @OAuthScopes, @OAuthRedirectUri, @HealthCheckMode, @RequestTimeoutSeconds, @MaxConcurrentRequests, @ConcurrencyKeyField)
                     ON DUPLICATE KEY UPDATE
                         Alias = @Alias, DisplayName = @DisplayName, Url = @Url, Enabled = @Enabled, Hidden = @Hidden, Type = @Type,
                         SecretProvider = @SecretProvider, SecretItemKey = @SecretItemKey, SecretMount = @SecretMount,
                         SecretPath = @SecretPath, SecretField = @SecretField, AuthShape = @AuthShape,
                         CustomHeaderName = @CustomHeaderName, Categories = @Categories, ApiKey = @ApiKey,
                         HeadersJson = @HeadersJson, AutoDiscovered = @AutoDiscovered,
+                        AllowPassThroughAuth = @AllowPassThroughAuth, DynamicAuthPrompt = @DynamicAuthPrompt,
                         EnableOAuth3Lo = @EnableOAuth3Lo, OAuthClientId = @OAuthClientId, OAuthClientSecret = @OAuthClientSecret,
                         OAuthAuthorizationUrl = @OAuthAuthorizationUrl, OAuthTokenUrl = @OAuthTokenUrl, OAuthScopes = @OAuthScopes, OAuthRedirectUri = @OAuthRedirectUri,
                         HealthCheckMode = @HealthCheckMode, RequestTimeoutSeconds = @RequestTimeoutSeconds, MaxConcurrentRequests = @MaxConcurrentRequests, ConcurrencyKeyField = @ConcurrencyKeyField;";

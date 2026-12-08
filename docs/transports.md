@@ -289,6 +289,9 @@ X-Target-Auth: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 
 You can configure backend servers through the Web Dashboard or declaratively through `/app/data/custom_servers.json`.
 
+> [!NOTE]
+> By default (`MCG_CUSTOM_SERVERS_MODE=seed-only`), `custom_servers.json` only inserts servers whose `id` does not yet exist in the database, preserving any edits made in the Web UI across restarts. Set `MCG_CUSTOM_SERVERS_MODE=managed` to overwrite existing database entries from `custom_servers.json` on every startup. Omitted fields keep their model defaults (`enabled` defaults to `true`, `hidden` to `false`, `type` to `sse`, `secretProvider` to `None`, `authShape` to `bearer`, `healthCheckMode` to `ping`).
+
 #### Example `custom_servers.json`:
 ```json
 [
@@ -297,7 +300,7 @@ You can configure backend servers through the Web Dashboard or declaratively thr
     "displayName": "Docker Management Server",
     "url": "http://10.0.0.10:8080/sse",
     "type": "sse",
-    "category": "infrastructure",
+    "categories": ["infrastructure"],
     "enabled": true,
     "hidden": false,
     "secretProvider": "Vault",
@@ -311,7 +314,7 @@ You can configure backend servers through the Web Dashboard or declaratively thr
     "displayName": "Stateless Weather MCP",
     "url": "http://weather-service.internal/api/mcp",
     "type": "http",
-    "category": "services",
+    "categories": ["services"],
     "enabled": true,
     "hidden": false,
     "secretProvider": "Environment",
@@ -323,7 +326,7 @@ You can configure backend servers through the Web Dashboard or declaratively thr
     "displayName": "Local Filesystem Tools",
     "url": "node \"/opt/mcp/filesystem-server/index.js\" \"/containers/storage\"",
     "type": "stdio",
-    "category": "development",
+    "categories": ["development"],
     "enabled": true,
     "hidden": false,
     "secretProvider": "None"
