@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generatedAt": "2026-12-08T17:28:02.5350194Z",
+    "generatedAt": "2026-12-08T17:35:40.9005631Z",
     "totalRequirements": 514,
     "positiveCount": 405,
     "guardrailCount": 109,
@@ -9592,7 +9592,7 @@
         {
           "suite": "Backend xUnit",
           "filePath": "ModelContextGateway.Tests/AdminAutomationSkillTests.cs",
-          "lineNumber": 352,
+          "lineNumber": 357,
           "testName": "Gateway_BlankSlate_WithoutMasterKeyEnv_AutoGeneratesKeyFileAndBootsSuccessfully",
           "details": null
         }

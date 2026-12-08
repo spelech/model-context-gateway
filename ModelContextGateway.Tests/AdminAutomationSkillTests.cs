@@ -194,7 +194,8 @@ namespace ModelContextGateway.Tests
                             { "DB_ENCRYPTION_KEY", "TestMasterSecretKey123456789012345678901234" },
                             { "MCG_ADMIN_AUTH_KEY", "mcp-global-admin-default-cli-key-99" },
                             { "Admin:StandaloneAllowedNetworks:0", "127.0.0.1" },
-                            { "Admin:StandaloneAllowedNetworks:1", "::1" }
+                            { "Admin:StandaloneAllowedNetworks:1", "::1" },
+                            { "Security:AllowedIpRanges:0", "127.0.0.1/32" }
                         });
                     });
                 });
@@ -298,12 +299,13 @@ namespace ModelContextGateway.Tests
                 var serverRaw = File.ReadAllText(Path.Combine(templatesDir, "server-docker-mcp.json"));
                 using var serverDoc = JsonDocument.Parse(serverRaw);
                 var srvElem = serverDoc.RootElement;
-                await SendToolCallAsync("manage_servers", new
+                var createServerUrl = srvElem.GetProperty("url").GetString()!.Replace("docker-mcp", "127.0.0.1");
+                var createServerDoc = await SendToolCallAsync("manage_servers", new
                 {
                     action = "create",
                     id = srvElem.GetProperty("id").GetString(),
                     displayName = srvElem.GetProperty("displayName").GetString(),
-                    url = srvElem.GetProperty("url").GetString(),
+                    url = createServerUrl,
                     type = srvElem.GetProperty("type").GetString(),
                     enabled = srvElem.GetProperty("enabled").GetBoolean(),
                     hidden = srvElem.GetProperty("hidden").GetBoolean(),
@@ -311,6 +313,9 @@ namespace ModelContextGateway.Tests
                     authShape = srvElem.GetProperty("authShape").GetString(),
                     categories = new[] { "infrastructure", "devops" }
                 });
+                Assert.False(
+                    createServerDoc.RootElement.GetProperty("result").TryGetProperty("isError", out var isCreateErr) && isCreateErr.GetBoolean(),
+                    $"manage_servers create failed: {createServerDoc.RootElement.GetRawText()}");
 
                 // 8. Issue Developer AppKey
                 var keyDoc = await SendToolCallAsync("manage_appkeys", new
@@ -372,7 +377,8 @@ namespace ModelContextGateway.Tests
                             { "DATA_DIR", tempDir },
                             { "ConnectionStrings:DefaultConnection", $"Data Source={tempDbFile}" },
                             { "Admin:StandaloneAllowedNetworks:0", "127.0.0.1" },
-                            { "Admin:StandaloneAllowedNetworks:1", "::1" }
+                            { "Admin:StandaloneAllowedNetworks:1", "::1" },
+                            { "Security:AllowedIpRanges:0", "127.0.0.1/32" }
                         });
                     });
                 });
