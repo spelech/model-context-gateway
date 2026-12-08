@@ -226,6 +226,8 @@ namespace ModelContextGateway.Infrastructure.Persistence
         {
             var columns = new[]
             {
+                "ALTER TABLE Servers ADD COLUMN AllowPassThroughAuth INTEGER DEFAULT 0;",
+                "ALTER TABLE Servers ADD COLUMN DynamicAuthPrompt TEXT NULL;",
                 "ALTER TABLE Servers ADD COLUMN RequestTimeoutSeconds INTEGER NULL;",
                 "ALTER TABLE Servers ADD COLUMN MaxConcurrentRequests INTEGER NULL;",
                 "ALTER TABLE Servers ADD COLUMN ConcurrencyKeyField TEXT NULL;"

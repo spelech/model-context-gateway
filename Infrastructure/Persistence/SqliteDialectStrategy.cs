@@ -14,8 +14,8 @@ namespace ModelContextGateway.Infrastructure.Persistence
             DatabaseInitializer.EnsureHealthCheckModeColumn(conn);
             DatabaseInitializer.EnsureServerRuntimeColumns(conn);
             await conn.ExecuteAsync(@"
-                INSERT INTO Servers (Id, Alias, DisplayName, Url, Enabled, Hidden, Type, SecretProvider, SecretItemKey, SecretMount, SecretPath, SecretField, AuthShape, CustomHeaderName, Categories, ApiKey, HeadersJson, EnableOAuth3Lo, OAuthClientId, OAuthClientSecret, OAuthAuthorizationUrl, OAuthTokenUrl, OAuthScopes, OAuthRedirectUri, HealthCheckMode, RequestTimeoutSeconds, MaxConcurrentRequests, ConcurrencyKeyField)
-                VALUES (@Id, @Alias, @DisplayName, @Url, @Enabled, @Hidden, @Type, @SecretProvider, @SecretItemKey, @SecretMount, @SecretPath, @SecretField, @AuthShape, @CustomHeaderName, @Categories, @ApiKey, @HeadersJson, @EnableOAuth3Lo, @OAuthClientId, @OAuthClientSecret, @OAuthAuthorizationUrl, @OAuthTokenUrl, @OAuthScopes, @OAuthRedirectUri, @HealthCheckMode, @RequestTimeoutSeconds, @MaxConcurrentRequests, @ConcurrencyKeyField)
+                INSERT INTO Servers (Id, Alias, DisplayName, Url, Enabled, Hidden, Type, SecretProvider, SecretItemKey, SecretMount, SecretPath, SecretField, AuthShape, CustomHeaderName, Categories, ApiKey, HeadersJson, AllowPassThroughAuth, DynamicAuthPrompt, EnableOAuth3Lo, OAuthClientId, OAuthClientSecret, OAuthAuthorizationUrl, OAuthTokenUrl, OAuthScopes, OAuthRedirectUri, HealthCheckMode, RequestTimeoutSeconds, MaxConcurrentRequests, ConcurrencyKeyField)
+                VALUES (@Id, @Alias, @DisplayName, @Url, @Enabled, @Hidden, @Type, @SecretProvider, @SecretItemKey, @SecretMount, @SecretPath, @SecretField, @AuthShape, @CustomHeaderName, @Categories, @ApiKey, @HeadersJson, @AllowPassThroughAuth, @DynamicAuthPrompt, @EnableOAuth3Lo, @OAuthClientId, @OAuthClientSecret, @OAuthAuthorizationUrl, @OAuthTokenUrl, @OAuthScopes, @OAuthRedirectUri, @HealthCheckMode, @RequestTimeoutSeconds, @MaxConcurrentRequests, @ConcurrencyKeyField)
                 ON CONFLICT(Id) DO UPDATE SET
                     Alias = @Alias,
                     DisplayName = @DisplayName,
@@ -33,6 +33,8 @@ namespace ModelContextGateway.Infrastructure.Persistence
                     Categories = @Categories,
                     ApiKey = @ApiKey,
                     HeadersJson = @HeadersJson,
+                    AllowPassThroughAuth = @AllowPassThroughAuth,
+                    DynamicAuthPrompt = @DynamicAuthPrompt,
                     EnableOAuth3Lo = @EnableOAuth3Lo,
                     OAuthClientId = @OAuthClientId,
                     OAuthClientSecret = @OAuthClientSecret,

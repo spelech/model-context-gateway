@@ -13,6 +13,15 @@ public class McpServerTests
     }
 
     [Fact]
+    [Requirement("DB-SEEDER-CUSTOM-SERVERS-PERSIST", "DB", RequirementType.Positive, "McpServer defaults Enabled to true and Hidden to false so omitted JSON fields keep active defaults.")]
+    public void McpServer_Defaults_EnabledTrue_HiddenFalse()
+    {
+        var server = new McpServer();
+        Assert.True(server.Enabled);
+        Assert.False(server.Hidden);
+    }
+
+    [Fact]
     [Requirement("MCP-27", "MCP", RequirementType.Positive, "McpServer supports Alias property")]
     public void McpServer_Supports_Alias_Property()
     {

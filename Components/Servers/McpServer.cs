@@ -6,7 +6,7 @@ namespace ModelContextGateway.Components.Servers
         public string? Alias { get; set; }
         public string DisplayName { get; set; } = string.Empty;
         public string Url { get; set; } = string.Empty;
-        public bool Enabled { get; set; }
+        public bool Enabled { get; set; } = true;
         public bool Hidden { get; set; }
         public string Type { get; set; } = "sse"; // "sse", "http", "streamable", "stdio", "custom"
         public string SecretProvider { get; set; } = "None"; // "Vault", "WindowsRegistry", "Environment", "UserProvided", "None"

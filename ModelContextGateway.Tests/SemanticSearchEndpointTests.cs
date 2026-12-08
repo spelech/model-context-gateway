@@ -44,6 +44,23 @@ namespace ModelContextGateway.Tests
         {
             using var scope = _factory.Services.CreateScope();
             var serverRepo = scope.ServiceProvider.GetRequiredService<IServerRepository>();
+            var existingServers = (await serverRepo.GetServersAsync()).ToDictionary(s => s.Id, StringComparer.OrdinalIgnoreCase);
+
+            foreach (var serverId in serverTools.Keys)
+            {
+                if (!existingServers.ContainsKey(serverId))
+                {
+                    await serverRepo.SaveServerAsync(new McpServer
+                    {
+                        Id = serverId,
+                        DisplayName = serverId,
+                        Url = $"http://{serverId}:8080/sse",
+                        Type = "sse",
+                        Enabled = true
+                    });
+                }
+            }
+
             var enabledServers = await serverRepo.GetEnabledServersAsync();
             foreach (var srv in enabledServers)
             {
