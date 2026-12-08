@@ -1,4 +1,20 @@
-# 📜 Release Changelog
+# Changelog
+
+## [5.26.0](https://github.com/spelech/model-context-gateway/compare/v5.25.0...v5.26.0) (2026-12-08)
+
+
+### Features
+
+* **release,ci:** optional on-demand portable self-contained zip pipeline (v5.26.0) ([#312](https://github.com/spelech/model-context-gateway/issues/312)) ([116760f](https://github.com/spelech/model-context-gateway/commit/116760fbed28749046bd6d2e173ede89d486966e))
+
+
+### Bug Fixes
+
+* **ci:** compute portable build matrix dynamically instead of referencing matrix in job if ([c690f0d](https://github.com/spelech/model-context-gateway/commit/c690f0df1272ce917e6bc4453e2ff4ef78983f6c))
+* **routing:** dynamic server-aware search_tools description and MCG_SEARCH_TOOLS_DESCRIPTION override (v5.25.1) ([#294](https://github.com/spelech/model-context-gateway/issues/294)) ([bfa5f86](https://github.com/spelech/model-context-gateway/commit/bfa5f8650131dc1ab7a1a8bae05d4799109f53e6))
+* **seeder,persistence,git:** remove homelab seeding, fix custom_servers.json persistence, and ignore data/*.pfx (v5.25.2) ([#308](https://github.com/spelech/model-context-gateway/issues/308)) ([e8ef1bd](https://github.com/spelech/model-context-gateway/commit/e8ef1bdb5db6a070f5a5e97e55045dffda7486e9))
+
+## 📜 Release Changelog
 
 All notable changes to **Model Context Gateway (MCG)** are documented in this file.
 
