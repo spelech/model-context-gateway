@@ -203,3 +203,28 @@ Select the guide corresponding to your deployment target:
 - [**Multi-Provider Database Setup (`database-setup.md`)**](database-setup.md): SQLite, Microsoft SQL Server, and MySQL setup, initialization scripts (`01_tables.sql`, `02_procedures.sql`), and versioned migrations.
 - [**Single-User & Home-Lab Setup (`homelab.md`)**](homelab.md): Zero-config home-lab setup, private subnet bypass (`STANDALONE_ALLOWED_NETWORKS`), and local LLM integrations (Ollama, LM Studio).
 - [**Validation Runbook & Troubleshooting (`validation-and-runbook.md`)**](validation-and-runbook.md): 4-scenario validation test runbook (Active Directory, DPAPI, STDIO subprocesses, diagnostics) and comprehensive troubleshooting matrix.
+
+---
+
+## 📦 Portable Self-Contained Zip (No Docker)
+
+For users who want to run MCG locally without Docker or installing the .NET runtime, MCG provides an optional **on-demand GitHub Actions workflow** (`.github/workflows/build-portable-release.yml`) that builds self-contained portable zips for `win-x64`, `linux-x64`, and `osx-arm64`.
+
+### Running a Portable Bundle
+1. Download `mcg-<platform>-portable.zip` from the GitHub Release assets and extract it to any folder.
+2. Launch the gateway:
+   - **Windows:** Double-click `start-mcg.bat` (or run `.\start-mcg.bat`).
+   - **Linux / macOS:** Run `./start-mcg.sh` (on macOS, clear Gatekeeper quarantine first with `xattr -dr com.apple.quarantine .`).
+3. Open the Web Dashboard at `http://localhost:8080`. All data (`mcg.db`, `.master.key`, `.openiddict.pfx`, `.admin.key`, `.client.key`) is stored in `./data/` inside the extracted folder. Copy `.env.example` to `.env` to customize port or settings.
+
+### Building & Attaching Portable Zips to a Release (Maintainers)
+Because packaging all platforms on every commit slows down normal CI, the workflow is strictly **opt-in via `workflow_dispatch`**:
+1. Open **Actions → Build Portable Release Zip (Optional) → Run workflow** (or run via GitHub CLI):
+   ```bash
+   gh workflow run build-portable-release.yml \
+     -f tag_name=v5.26.0 \
+     -f platforms=all \
+     -f create_release=true
+   ```
+2. Leave `tag_name` blank to test-build portable zips as workflow artifacts without touching any GitHub Release.
+3. Each platform job publishes a self-contained .NET 10 binary + built `wwwroot` dashboard, runs a live runtime smoke test against `/health` and `/`, zips the clean folder, and (when `tag_name` is set) uploads and size-verifies the asset on the GitHub Release.
