@@ -12,6 +12,7 @@ data/mcg.db*
 data/mcp_router.db*
 data/router.db*
 data/*.key
+data/*.pfx
 data/*.txt
 
 # Build, test, and runtime outputs
