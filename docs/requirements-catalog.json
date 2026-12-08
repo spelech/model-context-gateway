@@ -1,10 +1,10 @@
 {
   "metadata": {
-    "generatedAt": "2026-11-24T02:48:37.6251464Z",
-    "totalRequirements": 512,
-    "positiveCount": 403,
+    "generatedAt": "2026-12-08T17:28:02.5350194Z",
+    "totalRequirements": 514,
+    "positiveCount": 405,
     "guardrailCount": 109,
-    "totalProofs": 1159
+    "totalProofs": 1163
   },
   "requirements": [
     {
@@ -3113,6 +3113,52 @@
       ]
     },
     {
+      "id": "DB-SEEDER-CUSTOM-SERVERS-MODE",
+      "category": "DB",
+      "type": "Positive",
+      "description": "CatalogDatabaseSeeder respects MCG_CUSTOM_SERVERS_MODE: seed-only preserves UI edits across restarts while managed overwrites existing servers without disabling omitted enabled flags.",
+      "proofCount": 1,
+      "proofs": [
+        {
+          "suite": "Backend xUnit",
+          "filePath": "ModelContextGateway.Tests/SeederAndDiscoveryTests.cs",
+          "lineNumber": 196,
+          "testName": "CatalogDatabaseSeeder_SyncModes_SeedOnlyPreservesUiEditsAndManagedOverwrites",
+          "details": null
+        }
+      ]
+    },
+    {
+      "id": "DB-SEEDER-CUSTOM-SERVERS-PERSIST",
+      "category": "DB",
+      "type": "Positive",
+      "description": "CatalogDatabaseSeeder persists all McpServer fields from custom_servers.json via IServerRepository and preserves model defaults when omitted.",
+      "proofCount": 3,
+      "proofs": [
+        {
+          "suite": "Backend xUnit",
+          "filePath": "ModelContextGateway.Tests/SeederAndDiscoveryTests.cs",
+          "lineNumber": 84,
+          "testName": "CatalogDatabaseSeeder_LoadsCustomServers_PersistsAllFieldsAndDefaults",
+          "details": null
+        },
+        {
+          "suite": "Backend xUnit",
+          "filePath": "ModelContextGateway.Tests/SeederAndDiscoveryTests.cs",
+          "lineNumber": 269,
+          "testName": "CatalogDatabaseSeeder_LegacyCategoryProperty_LogsWarning",
+          "details": null
+        },
+        {
+          "suite": "Backend xUnit",
+          "filePath": "ModelContextGateway.Tests/McpServerTests.cs",
+          "lineNumber": 15,
+          "testName": "McpServer_Defaults_EnabledTrue_HiddenFalse",
+          "details": null
+        }
+      ]
+    },
+    {
       "id": "DB-SEEDER-INIT-SETTINGS-PROVIDERS",
       "category": "DB",
       "type": "Positive",
@@ -3132,13 +3178,13 @@
       "id": "DB-SEEDER-ROUTER-DEFAULT-DATA",
       "category": "DB",
       "type": "Positive",
-      "description": "DatabaseSeeder initializes default router tables, settings, and seed servers.",
+      "description": "DatabaseSeeder initializes default router tables and settings without seeding hardcoded homelab servers.",
       "proofCount": 1,
       "proofs": [
         {
           "suite": "Backend xUnit",
           "filePath": "ModelContextGateway.Tests/SeederAndDiscoveryTests.cs",
-          "lineNumber": 53,
+          "lineNumber": 54,
           "testName": "DatabaseSeeder_SeedsDefaultData_Successfully",
           "details": null
         }
@@ -5664,7 +5710,7 @@
         {
           "suite": "Backend xUnit",
           "filePath": "ModelContextGateway.Tests/SeederAndDiscoveryTests.cs",
-          "lineNumber": 83,
+          "lineNumber": 318,
           "testName": "DockerAutoDiscovery_ScanContainers_HandlesMissingSocketGracefully",
           "details": null
         },
@@ -5799,7 +5845,7 @@
         {
           "suite": "Backend xUnit",
           "filePath": "ModelContextGateway.Tests/SeederAndDiscoveryTests.cs",
-          "lineNumber": 106,
+          "lineNumber": 341,
           "testName": "SemanticSearchService_Fallback_With_DummyEmbeddings",
           "details": null
         },
@@ -6144,14 +6190,14 @@
         {
           "suite": "Backend xUnit",
           "filePath": "ModelContextGateway.Tests/McpServerTests.cs",
-          "lineNumber": 15,
+          "lineNumber": 24,
           "testName": "McpServer_Supports_Alias_Property",
           "details": null
         },
         {
           "suite": "Backend xUnit",
           "filePath": "ModelContextGateway.Tests/McpServerTests.cs",
-          "lineNumber": 30,
+          "lineNumber": 39,
           "testName": "DatabaseInitializer_EnsureAliasColumn_AddsColumnSuccessfully",
           "details": null
         },
@@ -6641,14 +6687,14 @@
         {
           "suite": "Backend xUnit",
           "filePath": "ModelContextGateway.Tests/SemanticSearchEndpointTests.cs",
-          "lineNumber": 58,
+          "lineNumber": 75,
           "testName": "SemanticSearchEndpoint_ReturnsCalibratedHybridResultsWithDiagnostics",
           "details": null
         },
         {
           "suite": "Backend xUnit",
           "filePath": "ModelContextGateway.Tests/SemanticSearchEndpointTests.cs",
-          "lineNumber": 143,
+          "lineNumber": 160,
           "testName": "SemanticSearchEndpoint_RespectsSearchModeAndDenseWeightParameters",
           "details": null
         }
@@ -6664,14 +6710,14 @@
         {
           "suite": "Backend xUnit",
           "filePath": "ModelContextGateway.Tests/SemanticSearchEndpointTests.cs",
-          "lineNumber": 204,
+          "lineNumber": 221,
           "testName": "MetaModeTools_SearchToolsSchema_ExposesModeAndDenseWeight",
           "details": null
         },
         {
           "suite": "Backend xUnit",
           "filePath": "ModelContextGateway.Tests/SemanticSearchEndpointTests.cs",
-          "lineNumber": 248,
+          "lineNumber": 265,
           "testName": "SearchTools_CustomToolCall_ExecutesWithModeAndDenseWeight",
           "details": null
         }
@@ -6717,7 +6763,7 @@
         {
           "suite": "Backend xUnit",
           "filePath": "ModelContextGateway.Tests/SemanticSearchEndpointTests.cs",
-          "lineNumber": 317,
+          "lineNumber": 334,
           "testName": "SearchTools_CustomToolCall_ExecutesWithCallerLimitAndThresholds",
           "details": null
         }
