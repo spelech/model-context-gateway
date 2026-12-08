@@ -32,7 +32,29 @@ jobs:
   build-frontend:
     name: Build Frontend SPA (wwwroot)
     runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
     steps:
+      - name: Resolve Platform Matrix
+        id: set-matrix
+        shell: bash
+        run: |
+          case "${{ inputs.platforms }}" in
+            win-x64)
+              MATRIX='[{"rid":"win-x64","os":"windows-latest","exe":"mcg.exe","launcher":"start-mcg.bat"}]'
+              ;;
+            linux-x64)
+              MATRIX='[{"rid":"linux-x64","os":"ubuntu-latest","exe":"mcg","launcher":"start-mcg.sh"}]'
+              ;;
+            osx-arm64)
+              MATRIX='[{"rid":"osx-arm64","os":"macos-latest","exe":"mcg","launcher":"start-mcg.sh"}]'
+              ;;
+            *)
+              MATRIX='[{"rid":"win-x64","os":"windows-latest","exe":"mcg.exe","launcher":"start-mcg.bat"},{"rid":"linux-x64","os":"ubuntu-latest","exe":"mcg","launcher":"start-mcg.sh"},{"rid":"osx-arm64","os":"macos-latest","exe":"mcg","launcher":"start-mcg.sh"}]'
+              ;;
+          esac
+          echo "matrix=${MATRIX}" >> "$GITHUB_OUTPUT"
+
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
@@ -67,20 +89,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - rid: win-x64
-            os: windows-latest
-            exe: mcg.exe
-            launcher: start-mcg.bat
-          - rid: linux-x64
-            os: ubuntu-latest
-            exe: mcg
-            launcher: start-mcg.sh
-          - rid: osx-arm64
-            os: macos-latest
-            exe: mcg
-            launcher: start-mcg.sh
-    if: ${{ inputs.platforms == 'all' || inputs.platforms == matrix.rid }}
+        include: ${{ fromJson(needs.build-frontend.outputs.matrix) }}
     env:
       RELEASE_TAG: ${{ inputs.tag_name }}
       RID: ${{ matrix.rid }}
