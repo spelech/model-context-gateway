@@ -103,7 +103,7 @@ jobs:
           ref: ${{ inputs.tag_name || github.ref }}
 
       - name: Download Built Frontend Assets
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: portable-wwwroot
           path: wwwroot
